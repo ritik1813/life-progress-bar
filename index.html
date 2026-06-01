@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life in Weeks — Your Time Visualized</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:          #0c0c14;
+  --bg-card:     #111120;
+  --bg-input:    #18182a;
+  --border:      #22223a;
+  --text:        #e8e8f4;
+  --muted:       #5a5a7a;
+  --dim:         #2e2e4a;
+  --accent:      #6c63ff;
+  --accent-glow: rgba(108,99,255,.35);
+  --gold:        #ffd700;
+  --gold-glow:   rgba(255,215,0,.4);
+  --cell:        10px;
+  --cell-gap:    1px;
+}
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', system-ui, sans-serif;
+  min-height: 100vh;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ─── HERO ─── */
+.hero {
+  text-align: center;
+  padding: 72px 24px 48px;
+  position: relative;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(108,99,255,.09) 0%, transparent 70%);
+  pointer-events: none;
+}
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+  margin-bottom: 18px;
+}
+.hero h1 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(2.6rem, 7vw, 5.5rem);
+  font-weight: 700;
+  line-height: 1.05;
+  margin-bottom: 22px;
+  background: linear-gradient(135deg, #fff 20%, #a5b4fc 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-sub {
+  font-size: 1.05rem;
+  color: var(--muted);
+  max-width: 500px;
+  margin: 0 auto 36px;
+  font-weight: 300;
+  line-height: 1.75;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 9px 22px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.pill b { color: var(--gold); font-size: 1rem; }
+
+/* ─── SETUP ─── */
+.setup-wrap { max-width: 780px; margin: 0 auto 44px; padding: 0 20px; }
+.setup-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 32px 36px;
+}
+.card-label {
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
+  margin-bottom: 24px;
+}
+.setup-row {
+  display: flex;
+  gap: 20px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.field { flex: 1; min-width: 160px; }
+.field > label {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+/* ── Segmented Date Entry ── */
+.date-entry {
+  display: flex;
+  align-items: center;
+  background: var(--bg-input);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 0 18px;
+  height: 50px;
+  cursor: text;
+  transition: border-color .2s, box-shadow .2s;
+  gap: 2px;
+}
+.date-entry:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.date-entry.error {
+  border-color: #f87171 !important;
+  box-shadow: 0 0 0 3px rgba(248,113,113,.2) !important;
+  animation: deshake .35s ease;
+}
+@keyframes deshake {
+  0%,100% { transform: translateX(0); }
+  20%     { transform: translateX(-6px); }
+  60%     { transform: translateX(6px); }
+}
+.dseg {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-align: center;
+  caret-color: transparent;
+  border-radius: 6px;
+  padding: 4px 4px;
+  transition: background .15s;
+  cursor: text;
+}
+.dseg::placeholder {
+  color: var(--dim);
+  font-weight: 400;
+  font-size: .88rem;
+  letter-spacing: .5px;
+}
+.dseg:focus { background: rgba(108,99,255,.18); }
+#seg-d { width: 36px; }
+#seg-m { width: 36px; }
+#seg-y { width: 58px; }
+.dsep {
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 300;
+  user-select: none;
+  flex-shrink: 0;
+  padding: 0 1px;
+}
+
+/* ── Slider ── */
+.slider-track { display: flex; align-items: center; gap: 12px; }
+input[type="range"] {
+  flex: 1;
+  -webkit-appearance: none;
+  height: 4px;
+  background: var(--border);
+  border-radius: 4px;
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent-glow);
+  cursor: pointer;
+}
+.slider-num {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent);
+  min-width: 52px;
+  text-align: right;
+}
+.field input[type="number"] {
+  width: 100%;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 12px 15px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: .92rem;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.field input[type="number"]:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.btn-gen {
+  background: linear-gradient(135deg, #6c63ff, #8b5cf6);
+  color: #fff;
+  border: none;
+  border-radius: 14px;
+  padding: 14px 28px;
+  font-family: inherit;
+  font-size: .95rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 22px rgba(108,99,255,.35);
+  transition: transform .15s, box-shadow .15s;
+  align-self: flex-end;
+}
+.btn-gen:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(108,99,255,.45); }
+.btn-gen:active { transform: translateY(0); }
+
+/* ─── MAIN ─── */
+#main { opacity: 0; transition: opacity .7s; }
+#main.visible { opacity: 1; }
+
+/* ─── STATS ─── */
+.stats-row {
+  max-width: 900px;
+  margin: 0 auto 28px;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
+}
+.sc {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 22px 18px;
+  text-align: center;
+}
+.sc-label {
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.sc-value {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.sc-sub { font-size: .72rem; color: var(--muted); }
+.sc:nth-child(1) .sc-value { color: #f87171; }
+.sc:nth-child(2) .sc-value { color: #6ee7b7; }
+.sc:nth-child(3) .sc-value { color: var(--gold); }
+.sc:nth-child(4) .sc-value { color: #c084fc; }
+
+/* ─── PROGRESS BAR ─── */
+.bar-wrap { max-width: 900px; margin: 0 auto 40px; padding: 0 20px; }
+.bar-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: .72rem;
+  color: var(--muted);
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+/* bar-track holds both the pin (absolutely positioned above) and the bar itself */
+.bar-track { position: relative; padding-top: 50px; }
+.bar-bg {
+  height: 8px;
+  background: var(--bg-input);
+  border-radius: 100px;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 100px;
+  background: linear-gradient(90deg, #ffe066, #6ee7b7, #6c63ff, #c084fc);
+  background-size: 300% 100%;
+  animation: shimmer 4s linear infinite;
+  transition: width 1.2s cubic-bezier(.4,0,.2,1);
+}
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+/* The "you are here" pin, absolutely positioned at pct% of the bar */
+.bar-pin {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  transition: left 1.2s cubic-bezier(.4,0,.2,1);
+}
+.pin-label {
+  font-size: .58rem;
+  font-weight: 700;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  white-space: nowrap;
+}
+.pin-age {
+  font-size: .82rem;
+  font-weight: 800;
+  color: var(--gold);
+  white-space: nowrap;
+  margin-top: 1px;
+}
+.pin-stem {
+  width: 1.5px;
+  height: 22px;
+  background: linear-gradient(to bottom, var(--gold), transparent);
+  border-radius: 1px;
+  margin-top: 3px;
+}
+
+/* ─── GRID ─── */
+.grid-section { max-width: 900px; margin: 0 auto 50px; padding: 0 20px; }
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.section-tag {
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
+}
+.legend { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.li { display: flex; align-items: center; gap: 5px; font-size: .68rem; color: var(--muted); }
+.ld { width: 9px; height: 9px; border-radius: 2px; flex-shrink: 0; }
+.ld.past   { background: #6ee7b7; }
+.ld.now    { background: var(--gold); box-shadow: 0 0 5px var(--gold-glow); }
+.ld.future { background: transparent; border: 1px solid var(--dim); }
+.ld.goal   { background: #ff6b9d; }
+
+.grid-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 24px 24px 20px;
+  overflow-x: auto;
+}
+.grid-inner { display: flex; gap: 6px; min-width: fit-content; }
+.year-labels { display: flex; flex-direction: column; gap: var(--cell-gap); flex-shrink: 0; }
+.ylabel {
+  height: var(--cell);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  font-size: 7.5px;
+  color: var(--dim);
+  width: 22px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+.ylabel.dec { color: var(--muted); font-size: 8.5px; font-weight: 700; }
+.weeks-grid { display: flex; flex-direction: column; gap: var(--cell-gap); }
+.year-row   { display: flex; gap: var(--cell-gap); }
+.wk {
+  width: var(--cell);
+  height: var(--cell);
+  border-radius: 2px;
+  flex-shrink: 0;
+  cursor: crosshair;
+  transition: transform .1s, opacity .15s;
+}
+.wk:hover { transform: scale(1.7); z-index: 10; }
+.wk.future { background: transparent; border: 1px solid var(--dim); opacity: .45; }
+.wk.lived  { opacity: .8; }
+.wk.lived:hover { opacity: 1; }
+.wk.now {
+  background: var(--gold) !important;
+  border: none !important;
+  animation: pulse-now 2.2s ease-in-out infinite;
+  opacity: 1 !important;
+}
+.wk.goal-pin { opacity: 1 !important; }
+@keyframes pulse-now {
+  0%,100% { box-shadow: 0 0 4px var(--gold-glow), 0 0 8px var(--gold-glow); }
+  50%      { box-shadow: 0 0 14px var(--gold-glow), 0 0 22px var(--gold-glow); }
+}
+
+/* decade footer legend */
+.decade-legend {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.dlabel { display: flex; align-items: center; gap: 5px; font-size: .61rem; color: var(--muted); white-space: nowrap; }
+.dcolor { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+/* ─── TOOLTIP ─── */
+.tip {
+  position: fixed;
+  background: #1a1a2e;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: .76rem;
+  pointer-events: none;
+  z-index: 2000;
+  opacity: 0;
+  transition: opacity .12s;
+  max-width: 210px;
+  box-shadow: 0 8px 32px rgba(0,0,0,.5);
+}
+.tip.on { opacity: 1; }
+.tip-date { color: var(--text); font-weight: 600; margin-bottom: 2px; }
+.tip-age  { color: var(--muted); }
+.tip-goal { color: #ff6b9d; font-weight: 600; margin-top: 5px; font-size: .73rem; }
+
+/* ─── GOALS ─── */
+.goals-section { max-width: 900px; margin: 0 auto 72px; padding: 0 20px; }
+.goals-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 28px 32px;
+}
+.add-row { display: flex; gap: 10px; margin-bottom: 22px; flex-wrap: wrap; }
+.gi {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 11px 14px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: .9rem;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.gi:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+.gi::placeholder { color: var(--dim); }
+.gi.wide { flex: 2; min-width: 160px; }
+.gi.narrow { flex: 1; min-width: 90px; max-width: 130px; }
+.btn-add {
+  background: var(--bg-input);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 11px 20px;
+  font-family: inherit;
+  font-size: .88rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all .2s;
+}
+.btn-add:hover { border-color: var(--accent); color: var(--accent); }
+.goals-list { display: flex; flex-direction: column; gap: 10px; }
+.goal-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 14px 18px;
+  animation: fadeUp .3s ease;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.g-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+.g-name { font-weight: 600; font-size: .88rem; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g-meta { text-align: right; flex-shrink: 0; }
+.g-target { font-size: .72rem; color: var(--muted); margin-bottom: 3px; }
+.g-count { font-size: .95rem; font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.g-count.urgent { color: #f87171; }
+.g-count.past   { color: var(--muted); font-weight: 500; font-size: .78rem; }
+.g-del { background: none; border: none; color: var(--dim); cursor: pointer; font-size: 1.2rem; line-height: 1; padding: 4px 6px; border-radius: 6px; transition: color .2s; flex-shrink: 0; }
+.g-del:hover { color: #f87171; }
+.empty-goals { text-align: center; padding: 36px; color: var(--dim); font-size: .83rem; line-height: 1.8; }
+
+/* ─── FOOTER ─── */
+footer { text-align: center; padding: 40px 24px 64px; border-top: 1px solid var(--border); }
+.quote { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.08rem; color: var(--muted); max-width: 480px; margin: 0 auto 14px; line-height: 1.8; }
+.attr { font-size: .72rem; color: var(--dim); letter-spacing: 1px; }
+
+/* ─── MOBILE ─── */
+@media (max-width: 640px) {
+  :root { --cell: 7px; --cell-gap: 1px; }
+  .hero { padding: 48px 16px 30px; }
+  .hero-sub { font-size: .93rem; }
+  .setup-wrap { padding: 0 14px; }
+  .setup-card { padding: 22px 18px; }
+  /* Stack all setup fields vertically, full width, centred */
+  .setup-row { flex-direction: column; align-items: stretch; gap: 18px; }
+  .field { flex: none; width: 100%; min-width: 0; }
+  /* Date entry stretches full width and the inner segments centre themselves */
+  .date-entry { width: 100%; justify-content: center; padding: 0 12px; }
+  .btn-gen { width: 100%; text-align: center; }
+  .stats-row { grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 14px; }
+  .sc { padding: 16px 10px; }
+  .sc-value { font-size: 1.55rem; }
+  .bar-wrap { padding: 0 14px; }
+  .bar-pin { transition: none; }
+  .pin-label { font-size: .52rem; }
+  .pin-age { font-size: .7rem; }
+  .grid-section { padding: 0 14px; }
+  .grid-card { padding: 14px 10px; }
+  .ylabel { width: 15px; font-size: 6px; }
+  .ylabel.dec { font-size: 7px; }
+  .goals-section { padding: 0 14px; }
+  .goals-card { padding: 18px 16px; }
+  .add-row { flex-wrap: wrap; }
+  .gi.wide { flex: 1 1 100%; min-width: 0; }
+  .gi.narrow { flex: 1; max-width: none; }
+  .btn-add { flex: 1; text-align: center; }
+}
+@media (max-width: 400px) {
+  :root { --cell: 6px; --cell-gap: 1px; }
+  .ylabel { display: none; }
+  .grid-inner { gap: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="eyebrow">A Wake-Up Call</div>
+  <h1>Your Life<br>in Weeks</h1>
+  <p class="hero-sub">Every square is one week of your existence.<br>You will live approximately 4,000 of them.</p>
+  <div class="pill">Average human life = <b>4,160 weeks</b></div>
+</div>
+
+<!-- SETUP -->
+<div class="setup-wrap">
+  <div class="setup-card">
+    <div class="card-label">Your Details</div>
+    <div class="setup-row">
+
+      <!-- Segmented Date Entry -->
+      <div class="field">
+        <label>Date of Birth</label>
+        <div class="date-entry" id="date-entry" onclick="this.querySelector('input').focus()">
+          <input id="seg-d" class="dseg" type="text" inputmode="numeric"
+                 placeholder="DD" maxlength="2" autocomplete="off">
+          <span class="dsep">/</span>
+          <input id="seg-m" class="dseg" type="text" inputmode="numeric"
+                 placeholder="MM" maxlength="2" autocomplete="off">
+          <span class="dsep">/</span>
+          <input id="seg-y" class="dseg" type="text" inputmode="numeric"
+                 placeholder="YYYY" maxlength="4" autocomplete="off">
+        </div>
+      </div>
+
+      <!-- Life Expectancy -->
+      <div class="field">
+        <label>Life Expectancy — <span id="le-label">80 years</span></label>
+        <div class="slider-track">
+          <input type="range" id="le-slider" min="50" max="110" value="80" step="1">
+          <span class="slider-num" id="le-num">80</span>
+        </div>
+      </div>
+
+      <button class="btn-gen" onclick="generate()">Reveal My Life →</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="sc">
+      <div class="sc-label">Weeks Lived</div>
+      <div class="sc-value" id="s-lived">—</div>
+      <div class="sc-sub" id="s-lived-sub"></div>
+    </div>
+    <div class="sc">
+      <div class="sc-label">Weeks Remaining</div>
+      <div class="sc-value" id="s-remain">—</div>
+      <div class="sc-sub" id="s-remain-sub"></div>
+    </div>
+    <div class="sc">
+      <div class="sc-label">Life Complete</div>
+      <div class="sc-value" id="s-pct">—</div>
+      <div class="sc-sub">of your journey used</div>
+    </div>
+    <div class="sc">
+      <div class="sc-label">Days Left</div>
+      <div class="sc-value" id="s-days">—</div>
+      <div class="sc-sub">approximately</div>
+    </div>
+  </div>
+
+  <!-- PROGRESS BAR with exact "You are here" pin -->
+  <div class="bar-wrap">
+    <div class="bar-ends">
+      <span>Birth</span>
+      <span>Age <span id="le-end">80</span></span>
+    </div>
+    <div class="bar-track">
+      <!-- Pin is absolutely placed at the correct % -->
+      <div class="bar-pin" id="bar-pin" style="left:0%">
+        <div class="pin-label">You are here</div>
+        <div class="pin-age" id="pin-age"></div>
+        <div class="pin-stem"></div>
+      </div>
+      <div class="bar-bg">
+        <div class="bar-fill" id="life-bar" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRID -->
+  <div class="grid-section">
+    <div class="section-head">
+      <div class="section-tag">Life Grid — Every Square = One Week</div>
+      <div class="legend">
+        <div class="li"><div class="ld past"></div>Lived</div>
+        <div class="li"><div class="ld now"></div>This week</div>
+        <div class="li"><div class="ld future"></div>Future</div>
+        <div class="li"><div class="ld goal"></div>Goal</div>
+      </div>
+    </div>
+    <div class="grid-card">
+      <div class="grid-inner">
+        <div class="year-labels" id="y-labels"></div>
+        <div class="weeks-grid" id="w-grid"></div>
+      </div>
+      <div class="decade-legend" id="decade-legend"></div>
+    </div>
+  </div>
+
+  <!-- GOALS -->
+  <div class="goals-section">
+    <div class="goals-card">
+      <div class="card-label">Life Goals — Pinned to Your Grid</div>
+      <div class="add-row">
+        <input class="gi wide" type="text" id="g-name" placeholder="What do you want to achieve?" maxlength="60">
+        <input class="gi narrow" type="number" id="g-age" placeholder="By age" min="1" max="120">
+        <button class="btn-add" onclick="addGoal()">+ Pin Goal</button>
+      </div>
+      <div class="goals-list" id="g-list">
+        <div class="empty-goals">Pin goals above to mark them on your grid.<br>Watch how close — or far — they really are.</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- TOOLTIP -->
+<div class="tip" id="tip">
+  <div class="tip-date" id="tip-d"></div>
+  <div class="tip-age"  id="tip-a"></div>
+  <div class="tip-goal" id="tip-g"></div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p class="quote">"The average person lives 4,000 weeks. Most of them slip by unnoticed. Until you see them all at once."</p>
+  <p class="attr">Inspired by Tim Urban's "Your Life in Weeks" — Wait But Why</p>
+</footer>
+
+<script>
+/* ─── Constants ─── */
+const WPY = 52;
+const DECADE_COLORS = [
+  { color: '#ffe066', label: '0–9',   name: 'Childhood'     },
+  { color: '#4ecdc4', label: '10–19', name: 'Adolescence'   },
+  { color: '#6ee7b7', label: '20–29', name: 'Young Adult'   },
+  { color: '#60a5fa', label: '30–39', name: 'Establishment' },
+  { color: '#fb923c', label: '40–49', name: 'Prime'         },
+  { color: '#f87171', label: '50–59', name: 'Mature'        },
+  { color: '#c084fc', label: '60–69', name: 'Elder'         },
+  { color: '#94a3b8', label: '70–79', name: 'Late'          },
+  { color: '#d4a574', label: '80+',   name: 'Legacy'        },
+];
+const GOAL_COLORS = ['#ff6b9d','#00d2ff','#a8ff78','#ffd700','#ff9a3c','#c084fc','#ff6b6b','#4ecdc4'];
+
+/* ─── State ─── */
+const THIS_YEAR  = new Date().getFullYear();
+let birthDate    = null;
+let lifeExp      = 80;
+let livedWeeks   = 0;
+let totalWeeks   = 0;
+let goals        = [];
+let cells        = [];
+let goalColorI   = 0;
+let goalIdSeq    = 0;
+let hasGenerated = false;
+const MS_WEEK    = 7 * 864e5;
+
+/* ═══════════════════════════════════════════
+   SEGMENTED DATE INPUT
+═══════════════════════════════════════════ */
+const segD      = document.getElementById('seg-d');
+const segM      = document.getElementById('seg-m');
+const segY      = document.getElementById('seg-y');
+const dateEntry = document.getElementById('date-entry');
+
+function wireSegment(el, maxLen, prev, next, earlyAdvance) {
+  el.addEventListener('keydown', e => {
+    if (e.key === 'Backspace' && el.value === '' && prev) {
+      e.preventDefault();
+      prev.focus();
+    }
+    if (e.key === 'ArrowLeft'  && el.selectionStart === 0 && prev) prev.focus();
+    if (e.key === 'ArrowRight' && el.selectionStart >= el.value.length && next) next.focus();
+    if (e.key === 'Enter') { e.preventDefault(); generate(); }
+  });
+  el.addEventListener('input', () => {
+    el.value = el.value.replace(/\D/g, '').slice(0, maxLen);
+    const v = el.value;
+    if ((v.length === maxLen || (v.length === 1 && earlyAdvance(v))) && next) {
+      next.focus();
+      requestAnimationFrame(() => next.select());
+    }
+    if (hasGenerated) scheduleRegen();
+  });
+  el.addEventListener('focus', () => {
+    requestAnimationFrame(() => el.select());
+    dateEntry.classList.remove('error');
+  });
+}
+
+wireSegment(segD, 2, null, segM, v => +v >= 4);           // 4–9 → must be single-digit day
+wireSegment(segM, 2, segD, segY, v => +v >= 2);           // 2–9 → must be single-digit month
+wireSegment(segY, 4, segM, null, () => false);
+
+function getSegDate() {
+  const d = parseInt(segD.value), m = parseInt(segM.value), y = parseInt(segY.value);
+  return { d, m, y, ok: d >= 1 && d <= 31 && m >= 1 && m <= 12 && y >= 1900 && y <= THIS_YEAR };
+}
+
+let regenTimer;
+function scheduleRegen() {
+  clearTimeout(regenTimer);
+  regenTimer = setTimeout(() => generate(false), 300);
+}
+
+/* ═══════════════════════════════════════════
+   SLIDER
+═══════════════════════════════════════════ */
+const leSlider = document.getElementById('le-slider');
+const leNum    = document.getElementById('le-num');
+const leLabel  = document.getElementById('le-label');
+leSlider.addEventListener('input', () => {
+  lifeExp = +leSlider.value;
+  leNum.textContent   = lifeExp;
+  leLabel.textContent = lifeExp + ' years';
+  document.getElementById('le-end').textContent = lifeExp;
+  if (hasGenerated) generate(false);
+});
+
+/* ═══════════════════════════════════════════
+   GENERATE
+═══════════════════════════════════════════ */
+function generate(animate = true) {
+  const { d, m, y, ok } = getSegDate();
+  if (!ok) {
+    dateEntry.classList.add('error');
+    setTimeout(() => dateEntry.classList.remove('error'), 1800);
+    if (!segD.value || parseInt(segD.value) < 1) segD.focus();
+    else if (!segM.value || parseInt(segM.value) < 1) segM.focus();
+    else segY.focus();
+    return;
+  }
+  birthDate    = new Date(y, m - 1, d);
+  lifeExp      = +leSlider.value;
+  hasGenerated = true;
+
+  const today     = new Date();
+  totalWeeks  = lifeExp * WPY;
+  livedWeeks  = Math.max(0, Math.min(Math.floor((today - birthDate) / MS_WEEK), totalWeeks));
+  const weeksLeft = totalWeeks - livedWeeks;
+  const daysLeft  = Math.round(weeksLeft * 7);
+  const pct       = (livedWeeks / totalWeeks * 100).toFixed(1);
+  const ageYrs    = Math.floor(livedWeeks / WPY);
+  const ageWks    = livedWeeks % WPY;
+
+  // Stats
+  document.getElementById('s-lived').textContent      = livedWeeks.toLocaleString();
+  document.getElementById('s-lived-sub').textContent  = `${ageYrs} yrs ${ageWks} wks old`;
+  document.getElementById('s-remain').textContent     = weeksLeft.toLocaleString();
+  document.getElementById('s-remain-sub').textContent = `~${Math.floor(weeksLeft / WPY)} years left`;
+  document.getElementById('s-pct').textContent        = pct + '%';
+  document.getElementById('s-days').textContent       = daysLeft.toLocaleString();
+
+  // Bar fill
+  requestAnimationFrame(() => {
+    document.getElementById('life-bar').style.width = pct + '%';
+  });
+
+  // Bar pin — clamp to 2–98% so label doesn't fall off edges
+  const pinLeft = Math.max(2, Math.min(98, parseFloat(pct)));
+  const pin = document.getElementById('bar-pin');
+  // First time: skip transition so it snaps to position immediately
+  if (!pin.dataset.ready) {
+    pin.style.transition = 'none';
+    pin.dataset.ready = '1';
+    requestAnimationFrame(() => {
+      pin.style.left = pinLeft + '%';
+      requestAnimationFrame(() => { pin.style.transition = ''; });
+    });
+  } else {
+    pin.style.left = pinLeft + '%';
+  }
+  document.getElementById('pin-age').textContent = `Age ${ageYrs}`;
+
+  buildGrid(animate);
+  renderGoals();
+
+  const main = document.getElementById('main');
+  main.classList.add('visible');
+  if (animate) {
+    setTimeout(() => main.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  }
+}
+
+/* ═══════════════════════════════════════════
+   GRID
+═══════════════════════════════════════════ */
+function decadeColor(wi) {
+  const d = Math.min(Math.floor(wi / (WPY * 10)), DECADE_COLORS.length - 1);
+  return DECADE_COLORS[d].color;
+}
+
+function buildGrid(animate) {
+  const labEl  = document.getElementById('y-labels');
+  const gridEl = document.getElementById('w-grid');
+  labEl.innerHTML  = '';
+  gridEl.innerHTML = '';
+  cells = [];
+
+  const goalMap = new Map();
+  goals.forEach(g => { if (g.weekIndex >= 0 && g.weekIndex < totalWeeks) goalMap.set(g.weekIndex, g); });
+
+  for (let yr = 0; yr < lifeExp; yr++) {
+    const lb = document.createElement('div');
+    lb.className = 'ylabel' + (yr % 10 === 0 ? ' dec' : '');
+    lb.textContent = yr % 10 === 0 ? yr : '';
+    labEl.appendChild(lb);
+
+    const row = document.createElement('div');
+    row.className = 'year-row';
+
+    for (let wk = 0; wk < WPY; wk++) {
+      const wi   = yr * WPY + wk;
+      const cell = document.createElement('div');
+      cell.className = 'wk';
+      const isGoal = goalMap.has(wi);
+
+      if (wi < livedWeeks) {
+        cell.classList.add('lived');
+        cell.style.background = decadeColor(wi);
+        if (animate) cell.style.opacity = '0';
+      } else if (wi === livedWeeks) {
+        cell.classList.add('now');
+      } else {
+        cell.classList.add('future');
+      }
+
+      if (isGoal) {
+        const g = goalMap.get(wi);
+        cell.classList.add('goal-pin');
+        if (wi !== livedWeeks) {
+          cell.style.background = g.color;
+          cell.style.opacity    = '1';
+          cell.style.boxShadow  = `0 0 7px ${g.color}90`;
+        }
+      }
+
+      cell.addEventListener('mouseenter', e => showTip(e, wi, isGoal ? goalMap.get(wi) : null));
+      cell.addEventListener('mouseleave', hideTip);
+      cell.addEventListener('mousemove',  moveTip);
+      row.appendChild(cell);
+      cells.push(cell);
+    }
+    gridEl.appendChild(row);
+  }
+
+  buildDecadeLegend();
+  if (animate) sweepReveal();
+}
+
+function sweepReveal() {
+  const cap = Math.min(livedWeeks, cells.length);
+  let i = 0;
+  const tick = () => {
+    const end = Math.min(i + 50, cap);
+    for (let j = i; j < end; j++) {
+      if (cells[j]?.classList.contains('lived')) cells[j].style.opacity = '';
+    }
+    i = end;
+    if (i < cap) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+function buildDecadeLegend() {
+  const el = document.getElementById('decade-legend');
+  el.innerHTML = '';
+  DECADE_COLORS.forEach(d => {
+    const it = document.createElement('div');
+    it.className = 'dlabel';
+    it.innerHTML = `<div class="dcolor" style="background:${d.color}"></div>${d.label} ${d.name}`;
+    el.appendChild(it);
+  });
+}
+
+/* ═══════════════════════════════════════════
+   TOOLTIP
+═══════════════════════════════════════════ */
+const tipEl = document.getElementById('tip');
+function showTip(e, wi, goal) {
+  if (!birthDate) return;
+  const d = new Date(birthDate.getTime() + wi * MS_WEEK);
+  document.getElementById('tip-d').textContent = d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+  document.getElementById('tip-a').textContent = `Age ${Math.floor(wi / WPY)}, week ${wi % WPY}`;
+  const tg = document.getElementById('tip-g');
+  if (goal) { tg.textContent = `🎯 ${goal.name}`; tg.style.display = 'block'; }
+  else { tg.style.display = 'none'; }
+  tipEl.classList.add('on');
+  moveTip(e);
+}
+function moveTip(e) {
+  tipEl.style.left = Math.min(e.clientX + 14, window.innerWidth - 220) + 'px';
+  tipEl.style.top  = Math.max(e.clientY - 46, 6) + 'px';
+}
+function hideTip() { tipEl.classList.remove('on'); }
+
+/* ═══════════════════════════════════════════
+   GOALS
+═══════════════════════════════════════════ */
+function addGoal() {
+  if (!hasGenerated) { generate(); return; }
+  const nameEl = document.getElementById('g-name');
+  const ageEl  = document.getElementById('g-age');
+  const name   = nameEl.value.trim();
+  const age    = parseFloat(ageEl.value);
+  if (!name || !age || age < 0 || age > 120) { (name ? ageEl : nameEl).focus(); return; }
+
+  goals.push({
+    id: goalIdSeq++,
+    name,
+    targetAge: age,
+    weekIndex: Math.round(age * WPY),
+    color: GOAL_COLORS[goalColorI++ % GOAL_COLORS.length],
+  });
+  nameEl.value = '';
+  ageEl.value  = '';
+  nameEl.focus();
+  renderGoals();
+  buildGrid(false);
+}
+
+function removeGoal(id) {
+  goals = goals.filter(g => g.id !== id);
+  renderGoals();
+  buildGrid(false);
+}
+
+function renderGoals() {
+  const listEl = document.getElementById('g-list');
+  if (!goals.length) {
+    listEl.innerHTML = `<div class="empty-goals">Pin goals above to mark them on your grid.<br>Watch how close — or far — they really are.</div>`;
+    return;
+  }
+  listEl.innerHTML = '';
+  [...goals].sort((a, b) => a.targetAge - b.targetAge).forEach(g => {
+    const diff    = g.weekIndex - livedWeeks;
+    const isPast  = diff < 0;
+    const urgent  = diff >= 0 && diff < 52;
+    let txt, cls;
+    if (isPast) {
+      const a = Math.abs(diff);
+      txt = `${Math.floor(a/WPY)}y ${a%WPY}w ago`; cls = 'past';
+    } else if (urgent) {
+      txt = diff === 0 ? 'This week!' : `${diff}w away!`; cls = 'urgent';
+    } else {
+      const y = Math.floor(diff/WPY), w = diff%WPY;
+      txt = y > 0 ? `${y}y ${w}w away` : `${w} weeks away`; cls = '';
+    }
+    const yr = new Date(birthDate.getTime() + g.weekIndex * MS_WEEK).getFullYear();
+    const el = document.createElement('div');
+    el.className = 'goal-item';
+    el.innerHTML = `
+      <div class="g-dot" style="background:${g.color};box-shadow:0 0 8px ${g.color}80"></div>
+      <div class="g-name">${esc(g.name)}</div>
+      <div class="g-meta">
+        <div class="g-target">Age ${g.targetAge} · ${yr}</div>
+        <div class="g-count ${cls}">${txt}</div>
+      </div>
+      <button class="g-del" onclick="removeGoal(${g.id})">×</button>
+    `;
+    listEl.appendChild(el);
+  });
+}
+
+function esc(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ─── Keyboard ─── */
+document.getElementById('g-name').addEventListener('keydown', e => { if (e.key === 'Enter') addGoal(); });
+document.getElementById('g-age').addEventListener('keydown',  e => { if (e.key === 'Enter') addGoal(); });
+</script>
+</body>
+</html>
